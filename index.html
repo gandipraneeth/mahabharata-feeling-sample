@@ -12,7 +12,6 @@
      --ease-flip for the card turning over. */
   :root { --ease-soft: cubic-bezier(.22,.61,.36,1);
           --ease-flip: cubic-bezier(.65,0,.35,1); }
-  @property --expand { syntax: "<number>"; inherits: true; initial-value: 0; }
   html, body { height: 100%; overscroll-behavior: none; background: #070503; }
   /* One screen, no scroll, on every phone (320–430px wide, short or tall):
      the page is exactly the visible height and every section below flexes
@@ -58,7 +57,7 @@
   .homebtn:active { transform: scale(.985); border-color: #e8a441; }
   .phone { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
   .feel, .random, .option, .flipbtn, .actions button, .homebtn,
-  .menubtn, .menu-item, .char-back,
+  .menubtn, .menu-item, .char-back, .story-back,
   .seemore, .summary-close, .summary-back, .verse-actions button, .next-scenario,
   .char-read, .saved-card, .saved-remove { touch-action: manipulation; }
   /* Three-line menu: top-left for now, inside the border, home
@@ -197,47 +196,19 @@
   #screen-story.on .title-line, #screen-reveal.on .title-line,
   #screen-story.on h1, #screen-reveal.on h1 { animation: title-in .62s var(--ease-soft) both; }
   @keyframes title-in { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: none; } }
-  /* Every flashcard, scrolling up: the card's top border rises over
-     the title (which fades away) all the way up to exactly below
-     the Home button's bottom line — it reaches Home, never slides
-     over it, and leaves no gap under it. Scrolling back down to
-     the top shrinks the card to its original size. --expand (0..1)
-     follows the card's own scroll position; --grow is measured in
-     JS (fitGrow) as the exact distance from the card's resting top
-     to just under Home, so it lands on that line on every phone
-     and for every title, one line or two. The clamp is only the
-     pre-measure fallback. */
-  /* No transition on --expand: the rise follows the scroll finger
-     directly, so the card and "See more" never keep drifting
-     up/down after the scroll stops. */
-  #screen-story, #screen-reveal { --expand: 0; --grow: clamp(84px, 13dvh, 124px); }
-  #screen-story > .eyebrow, #screen-story > .title-line, #screen-story > h1,
-  #screen-reveal > .eyebrow, #screen-reveal > .title-line, #screen-reveal > h1 {
-           opacity: calc(1 - var(--expand));
-           transform: translateY(calc(var(--expand) * -12px)); }
-  /* Entrance animation must not pin opacity/transform afterwards,
-     or the title could never fade as the border rises over it. */
-  #screen-story.on > .eyebrow, #screen-story.on > .title-line,
-  #screen-story.on > h1,
-  #screen-reveal.on > .eyebrow, #screen-reveal.on > .title-line,
-  #screen-reveal.on > h1 { animation-fill-mode: backwards; }
-  #screen-reveal .scene { position: relative; z-index: 2;
-           margin-top: calc(clamp(12px, 2dvh, 20px) - var(--expand) * var(--grow));
-           margin-left: calc(var(--expand) * -4px);
-           margin-right: calc(var(--expand) * -4px); }
-  /* A taller card would otherwise shorten the scroll and snap the
-     text back: the same extra height is added below the matter, so
-     the scroll range never changes while the border moves. */
-  #screen-story .card-inner, #screen-reveal .card-inner {
-           padding-bottom: calc(clamp(4px, 1dvh, 8px) + var(--expand) * var(--grow)); }
+  /* Scrolling inside a card never moves or resizes the card.
+     The title, card border and buttons keep one fixed geometry
+     while the matter scrolls underneath with native momentum —
+     nothing fights the finger, nothing resizes mid-scroll, so
+     a swipe up or down stays smooth all the way. */
   /* The flashcard itself rises and settles a little bigger than before:
      wider (overlay padding), taller (title moved up), deeper shadow. */
   #screen-story.on .story-card {
-           animation: card-rise .7s var(--ease-soft) both; will-change: transform, opacity; }
+           animation: card-rise .7s var(--ease-soft) both; }
   #screen-story.on .options {
-           animation: card-rise .7s var(--ease-soft) .08s both; will-change: transform, opacity; }
+           animation: card-rise .7s var(--ease-soft) .08s both; }
   #screen-story.on .next-scenario-row {
-           animation: card-rise .7s var(--ease-soft) .14s both; will-change: transform, opacity; }
+           animation: card-rise .7s var(--ease-soft) .14s both; }
   /* Next scenario, same feeling: the new card settles in softly
      in place — no trip Home, no instant swap. */
   #screen-story.next-swap .story-card,
@@ -260,7 +231,7 @@
      The buttons below it fade in after, so the eye stays on the card.
      (The scale is on the scene wrapper, never on the flipcard itself,
      so the flip rotation is untouched.) */
-  #screen-reveal.on .scene { transform-origin: 50% 42%; will-change: transform, opacity;
+  #screen-reveal.on .scene { transform-origin: 50% 42%;
            animation: card-enlarge .92s var(--ease-soft) both; }
   #screen-reveal.on .flipbtn, #screen-reveal.on .actions {
            animation: card-rise .62s var(--ease-soft) .24s both; }
@@ -273,7 +244,7 @@
   @keyframes card-enlarge {
     from { opacity: 0; transform: scale(.955) translateY(14px); }
     45%  { opacity: 1; }
-    to   { opacity: 1; transform: scale(1) translateY(0); }
+    to   { opacity: 1; transform: none; }
   }
 
   /* The grid takes whatever height is left and splits it into three equal
@@ -329,8 +300,7 @@
           text-align: center; font-size: clamp(12px, 1.8dvh, 14px); line-height: 1.45; color: #8a7757; font-style: italic; }
 
   .story-card { position: relative; z-index: 2; flex: 1; min-height: 0; display: flex; flex-direction: column;
-                margin-top: calc(clamp(12px, 2.2dvh, 22px) - var(--expand) * var(--grow));
-                margin-left: calc(var(--expand) * -4px); margin-right: calc(var(--expand) * -4px);
+                margin-top: clamp(12px, 2.2dvh, 22px);
                 border: 1px solid rgba(217,184,119,.55); border-radius: 28px;
                 overflow: hidden;
                 background: linear-gradient(165deg, #221709, #100a05 62%);
@@ -349,7 +319,7 @@
 
   .scene { perspective: 1400px; margin-top: clamp(12px, 2dvh, 20px); flex: 1; min-height: 0; display: flex; }
   .flipcard { position: relative; width: 100%; height: 100%; min-height: 0; cursor: pointer;
-              transform-style: preserve-3d; will-change: transform;
+              transform-style: preserve-3d;
               transition: transform .88s var(--ease-flip); }
   /* Front of the placard: "You chose · …'s way" and the choice itself,
      with room around both. */
@@ -376,8 +346,17 @@
      larger bottom padding lifts it). Too much matter: it scrolls inside. */
   .card-scroll { flex: 1; min-height: 0; width: 100%; display: flex; flex-direction: column;
                 overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain;
-                /* The browser must not re-anchor the scroll while the
-                   card rises: scroll position stays exactly where
+                /* Native touch scrolling with momentum, vertical only.
+                   The card around it never moves while this scrolls,
+                   so the swipe is never interrupted or fought. */
+                touch-action: pan-y; -webkit-overflow-scrolling: touch;
+                scroll-behavior: auto;
+                /* Its own compositor layer: touch scrolling stays
+                   on the compositor with momentum, even inside
+                   the flipped card — never stuck, never repainting
+                   the whole card under the finger. */
+                transform: translateZ(0);
+                /* No scroll anchoring: position stays exactly where
                    the finger left it, "See more" never jumps. */
                 overflow-anchor: none;
                 scrollbar-width: none; }
@@ -386,12 +365,18 @@
   /* Bottom margin reserves the tap-hint zone: scrolling text stops above
      the hint and can never slide underneath it. */
   .face .card-scroll { margin-bottom: 0;
-                padding: clamp(10px, 1.8dvh, 16px) clamp(24px, 6.5vw, 34px) clamp(18px, 3dvh, 28px); }
-  /* The chosen way stays static at the top of the card — "Janamejaya's
-     way" is always there while the verse scrolls underneath it. */
-  .face-head { flex: none; width: 100%; display: flex; flex-direction: column;
+                padding: 0 clamp(24px, 6.5vw, 34px) clamp(18px, 3dvh, 28px); }
+  /* The chosen way stays at the top of the card — "Janamejaya's
+     way" is always there while the verse scrolls underneath it.
+     It lives inside the scroller, stuck to its top, so a swipe
+     starting on the heading scrolls the card too: there is no
+     dead patch on the card where a swipe does nothing. */
+  .face-head { position: sticky; top: 0; z-index: 3;
+                flex: none; width: 100%; display: flex; flex-direction: column;
                 align-items: center; text-align: center;
-                padding: clamp(18px, 3dvh, 26px) clamp(24px, 6.5vw, 34px) 0; }
+                padding: clamp(18px, 3dvh, 26px) 0 clamp(4px, .8dvh, 8px);
+                background: linear-gradient(180deg, #221709 72%, #1e1408); }
+  .face .card-inner { padding-top: clamp(10px, 1.8dvh, 16px); }
   .face-head .rule { margin: clamp(10px, 1.8dvh, 16px) 0 2px; }
   /* Verse side: no tap-hint zone holding the scroll back — the verse
      scrolls all the way down to the card's bottom line, where
@@ -450,8 +435,7 @@
      its gold underline, never over Home. It scrolls inside, all the
      way to its bottom line, with the way back pinned under it. */
   .summary { position: relative; z-index: 2; flex: 1; min-height: 0; display: flex; flex-direction: column;
-            margin-top: calc(clamp(12px, 2dvh, 20px) - var(--expand) * var(--grow));
-            margin-left: calc(var(--expand) * -4px); margin-right: calc(var(--expand) * -4px);
+            margin-top: clamp(12px, 2dvh, 20px);
             overflow: hidden;
             border: 1px solid rgba(217,184,119,.55); border-radius: 28px;
             background: linear-gradient(165deg, #221709, #100a05 62%);
@@ -460,10 +444,7 @@
   /* "See more" handover, both ways: the verse card softens and
      settles down a touch, then the summary rises gently into the
      same place — and Back reverses it. One soft motion, no swap,
-     no jump. --expand animates only during this handover, so the
-     heading fades back in (or away) with the card instead of
-     snapping. Scrolling still drives --expand directly. */
-  #screen-reveal.expand-animating { transition: --expand .58s var(--ease-soft); }
+     no jump. The heading stays put above both. */
   #screen-reveal.summary-leaving-card .scene,
   #screen-reveal.summary-leaving-card .flipbtn,
   #screen-reveal.summary-leaving-card .actions {
@@ -560,7 +541,7 @@
            box-shadow: 0 34px 70px rgba(0,0,0,.72), 0 0 0 1px rgba(255,227,163,.05),
                        inset 0 1px 0 rgba(255,227,163,.18); }
   #screen-characters.on .char-panel, #screen-character.on .char-panel {
-           animation: card-rise .7s var(--ease-soft) both; will-change: transform, opacity; }
+           animation: card-rise .7s var(--ease-soft) both; }
   /* Touch scrolling on the phone: the panel scrolls with a
      vertical swipe starting anywhere inside it — on a row, on
      an image, on the detail page — the same pan-y the story
@@ -569,6 +550,7 @@
   .char-scroll { flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden;
            overscroll-behavior: contain; overscroll-behavior-y: contain;
            touch-action: pan-y; -webkit-overflow-scrolling: touch;
+           transform: translateZ(0);
            padding: clamp(16px, 2.6dvh, 24px) clamp(16px, 4.5vw, 22px) clamp(20px, 3dvh, 28px);
            scrollbar-width: thin; scrollbar-color: rgba(232,164,65,.55) transparent; }
   .char-card, .char-choice, .char-scroll * { touch-action: pan-y; }
@@ -712,6 +694,21 @@
            box-shadow: 0 6px 18px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,227,163,.14);
            transition: transform .28s var(--ease-soft), border-color .28s var(--ease-soft); }
   .char-back:active { transform: scale(.985); border-color: #e8a441; }
+  /* Back to {name}: only on a story/verse opened from a character
+     page. Top-right, mirroring Home top-left, so the way back to
+     that character (and from there to the other characters) is
+     always in reach. Sized to sit beside Home even at 320px. */
+  .story-back { position: absolute; z-index: 30; display: inline-flex; align-items: center; gap: 6px;
+           top: clamp(14px, 2.2dvh, 20px); right: clamp(16px, 4.5vw, 20px);
+           max-width: calc(100vw - 132px);
+           font-family: inherit; cursor: pointer; padding: 8px 12px 8px 10px;
+           border-radius: 999px; border: 1px solid rgba(217,184,119,.55);
+           background: rgba(26,18,10,.92); color: #ffe9bb;
+           font-size: 13.5px; line-height: 1; white-space: nowrap;
+           box-shadow: 0 6px 18px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,227,163,.14);
+           transition: transform .28s var(--ease-soft), border-color .28s var(--ease-soft); }
+  .story-back:active { transform: scale(.985); border-color: #e8a441; }
+  .story-back[hidden] { display: none; }
 
   .actions { flex: none; display: flex; gap: 10px; margin-top: clamp(10px, 1.7dvh, 14px); }
   .actions button { font-family: inherit; cursor: pointer; border-radius: 999px;
@@ -862,8 +859,7 @@
   }
   @media (prefers-reduced-motion: reduce) {
     .flipcard, .feel, .option, .random, .homebtn, .sun, #screen-feel,
-    .menubtn, .menubtn span, .menu-panel, .char-card, .char-choice, .char-back,
-    #screen-reveal.expand-animating,
+    .menubtn, .menubtn span, .menu-panel, .char-card, .char-choice, .char-back, .story-back,
     #screen-characters.leaving, #screen-character.leaving,
     #screen-story.leaving, #screen-reveal.leaving { transition: none; }
     .feel .mark { animation: none; }
@@ -915,6 +911,8 @@
     <path d="M23 40 A17 17 0 0 1 57 40 Z" fill="url(#sunGrad)"/>
   </svg>
   <button class="homebtn" id="homebtn" onclick="goHome(event)" aria-label="Home"><span class="mark" aria-hidden="true">⌂</span>Home</button>
+  <!-- Shown only on a story/verse opened from a character page. -->
+  <button class="story-back" id="story-back" onclick="backToCharacter(event)" hidden></button>
   <!-- Home-screen menu only: top-left for now, inside the border. -->
   <button class="menubtn" id="menubtn" onclick="toggleMenu(event)" aria-label="Menu"
           aria-haspopup="true" aria-expanded="false" aria-controls="menu-panel">
@@ -978,11 +976,11 @@
            aria-pressed="false" aria-label="Flip card"
            onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleFlip();}">
         <div class="face front">
-          <div class="face-head">
-            <p class="eyebrow" id="reveal-choice-way">You chose</p>
-            <div class="rule"><span></span></div>
-          </div>
           <div class="card-scroll">
+            <div class="face-head">
+              <p class="eyebrow" id="reveal-choice-way">You chose</p>
+              <div class="rule"><span></span></div>
+            </div>
             <div class="card-inner">
               <div class="front-initial" id="front-initial" aria-hidden="true"></div>
               <p class="front-story-title" id="front-story-title"></p>
@@ -993,12 +991,13 @@
           <div class="scrollbar" aria-hidden="true"><div class="scrollthumb"></div></div>
         </div>
         <div class="face back">
-          <!-- Static heading: the chosen way never scrolls away. -->
-          <div class="face-head">
-            <p class="eyebrow" id="reveal-way"></p>
-            <div class="rule"><span></span></div>
-          </div>
           <div class="card-scroll">
+            <!-- Stuck heading: the chosen way never scrolls away,
+                 and a swipe starting on it scrolls the verse. -->
+            <div class="face-head">
+              <p class="eyebrow" id="reveal-way"></p>
+              <div class="rule"><span></span></div>
+            </div>
             <div class="card-inner">
               <p class="sanskrit" id="reveal-sanskrit"></p>
               <p class="translit" id="reveal-translit"></p>
@@ -1531,6 +1530,13 @@ function characterThumb(name, info) {
    which family is open, so a character page's Back returns to
    that family's list at the same scroll place. */
 let currentCharacterGroup = -1;
+let currentCharacterName = null;   /* whose detail page is built */
+/* Where a character's story was opened from, so its story/verse
+   can offer "Back to {name}" and return to that character page
+   at the same scroll place, then back to the family list at
+   its scroll place too. */
+let characterOrigin = null;        /* {name, group, detailScroll, listScroll} */
+let charactersListScroll = 0;      /* family list scroll, captured on open */
 $("char-choices").innerHTML = MAIN_CHARACTER_GROUPS.map((group, i) =>
   `<button class="char-choice" onclick="openCharacterGroup(${i}, event)">` +
     `<img class="char-choice-img" src="${group.img}" alt="${esc(group.alt)}" style="object-position:${group.focus}">` +
@@ -1555,6 +1561,7 @@ function charViewIn(el) {
 }
 function showCharacterGroups() {
   currentCharacterGroup = -1;
+  charactersListScroll = 0;
   $("characters-eyebrow").textContent = "Mahabharata Stories";
   $("characters-title").textContent = "Characters";
   $("characters-sub").hidden = false;
@@ -1565,10 +1572,12 @@ function showCharacterGroups() {
   charViewIn($("char-choices"));
   navAt = performance.now();   /* a fresh press must open a family */
 }
-function openCharacterGroup(i, event) {
-  if (event) event.stopPropagation();
-  if (!genuineTap(event)) return;
+/* Put the Characters screen into one family's list state.
+   Scroll is the caller's business: opening a family starts at
+   the top; returning from a character restores its place. */
+function ensureCharacterGroup(i) {
   const group = MAIN_CHARACTER_GROUPS[i];
+  if (!group) return;
   currentCharacterGroup = i;
   renderCharacterList(group);
   $("characters-eyebrow").textContent = "Characters";
@@ -1577,6 +1586,12 @@ function openCharacterGroup(i, event) {
   $("characters-back").hidden = false;
   $("char-choices").hidden = true;
   $("char-groups").hidden = false;
+}
+function openCharacterGroup(i, event) {
+  if (event) event.stopPropagation();
+  if (!genuineTap(event)) return;
+  ensureCharacterGroup(i);
+  charactersListScroll = 0;
   $("characters-scroll").scrollTop = 0;
   charViewIn($("char-groups"));
   navAt = performance.now();   /* a fresh press must open a character */
@@ -1589,14 +1604,19 @@ function backToCharacterGroups(event) {
 function openCharacters(event) {
   if (event) event.stopPropagation();
   if (!genuineTap(event)) return;
+  characterOrigin = null;
   closeMenu();
   showCharacterGroups();   /* always the three choices first */
   go("characters");
 }
-function openCharacter(name, event) {
-  if (event) event.stopPropagation();
-  if (!genuineTap(event)) return;
+/* Build one character's detail page into the DOM. Navigation
+   and scroll are the caller's business, so returning from a
+   story can rebuild it (e.g. after a reload) without losing
+   the scroll place it returns to. */
+function buildCharacter(name) {
   const info = CHARACTER_INFO[name];
+  if (!info) return;
+  currentCharacterName = name;
   const hero = info.img
     ? `<img class="char-hero" src="${info.img}" alt="${esc(name)} — traditional painting" style="object-position:${info.focus}">`
     : `<div class="char-hero-initial" aria-hidden="true">${esc(name[0])}</div>`;
@@ -1631,10 +1651,18 @@ function openCharacter(name, event) {
       `<div class="char-quiet"><h3 class="char-quiet-label">${esc(row[0])}</h3>` +
       `<p class="char-quiet-text">${esc(row[1])}</p></div>`
     ).join("");
-  $("character-scroll").scrollTop = 0;
   const group = MAIN_CHARACTER_GROUPS[currentCharacterGroup] ||
     MAIN_CHARACTER_GROUPS.find(g => g.names.includes(name));
   $("character-back").textContent = "← " + (group ? group.short : "Characters");
+}
+function openCharacter(name, event) {
+  if (event) event.stopPropagation();
+  if (!genuineTap(event)) return;
+  /* Remember the list's scroll place before it hides, so Back
+     from this character lands exactly where the list was left. */
+  charactersListScroll = $("characters-scroll").scrollTop;
+  buildCharacter(name);
+  $("character-scroll").scrollTop = 0;
   go("character");
 }
 /* Back from a character returns to that family's list, exactly
@@ -1643,6 +1671,42 @@ function backToCharacters(event) {
   if (event) event.stopPropagation();
   if (!genuineTap(event)) return;
   go("characters");
+  $("characters-scroll").scrollTop = charactersListScroll;
+  requestAnimationFrame(() => {
+    if (currentScreen === "characters")
+      $("characters-scroll").scrollTop = charactersListScroll;
+  });
+}
+/* "Back to {name}" on a story/verse opened from a character
+   page: return to that character's detail at the scroll place
+   it was left; its own Back then returns to the family list
+   (another character can be chosen there). */
+function backToCharacter(event) {
+  if (event) event.stopPropagation();
+  if (!genuineTap(event) || !characterOrigin) return;
+  const origin = characterOrigin;
+  characterOrigin = null;
+  clearOpen();   /* the story was left on purpose; no restore */
+  charactersListScroll = origin.listScroll;
+  ensureCharacterGroup(origin.group);
+  if (currentCharacterName !== origin.name) buildCharacter(origin.name);
+  go("character");
+  $("character-scroll").scrollTop = origin.detailScroll;
+  requestAnimationFrame(() => {
+    if (currentScreen === "character")
+      $("character-scroll").scrollTop = origin.detailScroll;
+  });
+}
+/* The story/verse Back pill: visible only while a character
+   story is open, labelled with that character's name. */
+function syncStoryBack(screen) {
+  const btn = $("story-back");
+  const show = !!characterOrigin && (screen === "story" || screen === "reveal");
+  btn.hidden = !show;
+  if (show) {
+    btn.textContent = "← Back to " + characterOrigin.name;
+    btn.setAttribute("aria-label", "Back to " + characterOrigin.name);
+  }
 }
 
 /* Rotation: each feeling has its own shuffled deck of 50. Every open takes
@@ -1701,7 +1765,8 @@ function saveOpen(screen) {
     if (!current || currentIdx < 0) { localStorage.removeItem(OPEN_KEY); return; }
     localStorage.setItem(OPEN_KEY, JSON.stringify({
       screen: screen, key: current, idx: currentIdx, choice: currentChoice,
-      flipped: $("flipcard").classList.contains("flipped")
+      flipped: $("flipcard").classList.contains("flipped"),
+      origin: characterOrigin
     }));
   } catch (e) { /* private mode: card lives in memory */ }
 }
@@ -1709,7 +1774,11 @@ function clearOpen() { try { localStorage.removeItem(OPEN_KEY); } catch (e) {} }
 function loadOpen() {
   try {
     const o = JSON.parse(localStorage.getItem(OPEN_KEY));
-    if (o && FEELINGS[o.key] && STORIES[o.key][o.idx]) return o;
+    if (o && FEELINGS[o.key] && STORIES[o.key][o.idx]) {
+      /* Only a real character origin is restored with the card. */
+      if (!o.origin || !CHARACTER_INFO[o.origin.name]) o.origin = null;
+      return o;
+    }
   } catch (e) {}
   return null;
 }
@@ -1766,6 +1835,7 @@ function go(screen, fromHome, instant) {
   feel.inert = screen !== "feel";
   if (screen !== "feel") feel.setAttribute("aria-hidden", "true");
   else feel.removeAttribute("aria-hidden");
+  syncStoryBack(screen);
   window.scrollTo(0,0);
   requestAnimationFrame(updateScrollbars);
 }
@@ -1804,15 +1874,10 @@ function genuineTap(event, isHome) {
   pressEl = null;
   return ok;
 }
-function goHome(event) { if (genuineTap(event, true)) { clearOpen(); current = null; currentIdx = -1; currentChoice = -1; go("feel", true); } }
+function goHome(event) { if (genuineTap(event, true)) { clearOpen(); characterOrigin = null; current = null; currentIdx = -1; currentChoice = -1; go("feel", true); } }
 function tryOtherWay(event) {
   if (!genuineTap(event)) return;
   currentChoice = -1; go("story");
-  /* Back on the story card: its rise matches where its scroll was left. */
-  setExpand($("screen-story"),
-    expandFor(document.querySelector(".story-card .card-scroll")));
-  requestAnimationFrame(() => fitGrow($("screen-story"),
-    document.querySelector(".story-card")));
   saveOpen("story");
 }
 /* Tapping the flashcard or the blurred background never navigates:
@@ -1821,8 +1886,12 @@ for (const id of ["screen-story", "screen-reveal", "screen-characters", "screen-
   $(id).addEventListener("click", e => e.stopPropagation());
 function setTitle(el, title) { el.textContent = title; }
 const wayOf = character => character + (character.endsWith("s") ? "' way" : "'s way");
-function pick(key, storyIdx, event) {
+function pick(key, storyIdx, event, keepOrigin) {
   if (event && !genuineTap(event)) return;
+  /* A story opened from a feeling, Shuffle or My verses has no
+     character to go back to; one opened from a character page
+     (or Next/Another inside it) keeps its Back to {name}. */
+  if (!keepOrigin) characterOrigin = null;
   current = key;
   const idx = (storyIdx === undefined) ? nextStoryIndex(key) : storyIdx;
   currentIdx = idx; currentChoice = -1;
@@ -1832,13 +1901,10 @@ function pick(key, storyIdx, event) {
   setTitle($("story-title"), title);
   $("story-text").textContent = story;
   document.querySelector(".story-card .card-scroll").scrollTop = 0;
-  setExpand($("screen-story"), 0);
   $("options").innerHTML = [[aChar, aLabel], [bChar, bLabel]].map((c, i) =>
     `<button class="option" onclick="choose(${i}, false, event)"><b>${esc(wayOf(c[0]))}</b><span>${esc(c[1])}</span></button>`
   ).join("");
   go("story");
-  requestAnimationFrame(() => fitGrow($("screen-story"),
-    document.querySelector(".story-card")));
   saveOpen("story");
 }
 /* Clean source for the card, e.g. "Mahabharata, Sabha Parva 2.3.34".
@@ -1949,7 +2015,6 @@ function choose(idx, instant, event) {
   const back = document.querySelector(".face.back");
   back.classList.remove("no-verse");
   document.querySelectorAll(".face .card-scroll").forEach(f => { f.scrollTop = 0; });
-  setExpand($("screen-reveal"), 0);
   /* Set the card to its starting side while it is still hidden, with
      no animation - otherwise a card left flipped from the other way
      would spin back into view: the lightning flash. */
@@ -1959,123 +2024,79 @@ function choose(idx, instant, event) {
   void card.offsetWidth;
   go("reveal", false, instant);
   syncFlip();
-  requestAnimationFrame(() => fitGrow($("screen-reveal"),
-    document.querySelector("#screen-reveal .scene")));
   syncSaveButton();
   saveOpen("reveal");
   requestAnimationFrame(() => { card.style.transition = ""; });
 }
-/* Gold scroll line: visible only when the card has more matter below;
-   the thumb's size and position follow the inner scroll. */
+/* Gold scroll line: visible only when the card has more matter
+   below; the thumb's size and position follow the inner scroll.
+   Metrics (scroll height, track, thumb size) are measured only
+   when content or layout changes — navigation, flip, summary,
+   resize, fonts — and cached on the element. While the finger
+   is scrolling, the scroll handler does no layout reads and no
+   geometry writes at all: it only moves the little thumb with
+   a transform, once per frame. The card itself never moves or
+   resizes during a scroll, so native momentum runs untouched
+   and the swipe cannot stick, jump or fight back. */
 function updateScrollbars() {
   document.querySelectorAll(".card-scroll").forEach(el => {
     const bar = el.parentElement.querySelector(".scrollbar");
     if (!bar) return;
     const max = el.scrollHeight - el.clientHeight;
-    /* Matter fits, nothing to scroll: the drag itself raises the card
-       (below), so the browser must not claim the gesture. Matter
-       overflows: native scrolling drives the rise as before. */
-    el.style.touchAction = max > 16 ? "pan-y" : "none";
-    bar.style.display = max > 16 ? "block" : "none";
-    if (max <= 16) return;
+    el._scrollMax = max;
+    const show = max > 16;
+    const display = show ? "block" : "none";
+    if (bar.style.display !== display) bar.style.display = display;
+    if (!show) { el._thumbTravel = 0; return; }
     const track = bar.clientHeight;
     const thumb = bar.firstElementChild;
     const h = Math.max(36, track * el.clientHeight / el.scrollHeight);
-    thumb.style.height = h + "px";
-    thumb.style.transform = "translateY(" + ((track - h) * (el.scrollTop / max)) + "px)";
+    if (el._thumbH !== h) { el._thumbH = h; thumb.style.height = h + "px"; }
+    el._thumbTravel = track - h;
+    positionThumb(el);
   });
 }
-function setExpand(screen, p) {
-  screen._expand = Math.max(0, Math.min(1, p));
-  screen.style.setProperty("--expand", screen._expand.toFixed(3));
+function positionThumb(el) {
+  const bar = el.parentElement.querySelector(".scrollbar");
+  if (!bar || !el._thumbTravel) return;
+  const max = el._scrollMax;
+  if (!max || max <= 16) return;
+  const y = el._thumbTravel * Math.min(1, Math.max(0, el.scrollTop / max));
+  bar.firstElementChild.style.transform = "translateY(" + y.toFixed(1) + "px)";
 }
-/* Measure the exact rise: from the card's resting top to exactly
-   below the Home button's bottom line (8px under it — reaching
-   Home, never covering it). offsetTop ignores the entrance
-   animations' transforms, and adding back the current rise makes
-   the measure right even mid-animation or mid-scroll. */
-function fitGrow(screen, card) {
-  if (!screen.classList.contains("on") || !card || card.offsetParent === null) return;
-  const cs = getComputedStyle(screen);
-  const expand = parseFloat(cs.getPropertyValue("--expand")) || 0;
-  const grow = parseFloat(cs.getPropertyValue("--grow")) || 0;
-  const home = $("homebtn");
-  const target = home.offsetTop + home.offsetHeight + 8;
-  let top = 0, el = card;
-  while (el && !el.classList.contains("phone")) { top += el.offsetTop; el = el.offsetParent; }
-  const restingTop = top + expand * grow;
-  screen.style.setProperty("--grow",
-    Math.max(0, restingTop - target).toFixed(1) + "px");
-}
-/* Rise for a scroll position: full rise after ~110px of scroll,
-   or by the bottom of the scroll when the matter only scrolls a
-   little — either way the card top reaches Home's line, never
-   stops short of it. */
-function expandFor(el) {
-  if (el.scrollTop <= 0) return 0;
-  const max = el.scrollHeight - el.clientHeight;
-  if (max <= 0) return el.closest(".screen")._expand || 0;
-  return el.scrollTop / Math.max(1, Math.min(110, max));
-}
-function fitVisible() {
-  if ($("screen-story").classList.contains("on"))
-    fitGrow($("screen-story"), document.querySelector(".story-card"));
-  if ($("screen-reveal").classList.contains("on"))
-    fitGrow($("screen-reveal"), $("screen-reveal").classList.contains("summary-open")
-      ? $("summary") : document.querySelector("#screen-reveal .scene"));
-}
+/* When the verse was last actually scrolling, so a tap that
+   merely stops the momentum is never read as "flip the card". */
+let lastCardScrollAt = -10000;
 document.querySelectorAll(".card-scroll").forEach(el => {
+  let queued = false;
   el.addEventListener("scroll", () => {
-    /* Every flashcard: scroll up and its top border rises all the
-       way to below Home's line; scroll back down to the top and it
-       shrinks to its original size. Full rise after ~110px. */
-    const screen = el.closest(".screen");
-    if (screen) setExpand(screen, expandFor(el));
-    updateScrollbars();
-  }, { passive: true });
-  /* Short matter that fits the card has nothing to scroll, so the
-     drag (or wheel) itself raises the card to Home's line and
-     lowers it back — every flashcard reaches, not only long ones. */
-  let drag = null;
-  el.addEventListener("pointerdown", e => {
-    if (el.scrollHeight - el.clientHeight > 16) return;
-    const screen = el.closest(".screen");
-    drag = { y: e.clientY, expand: screen._expand || 0, screen, moved: false };
-  });
-  el.addEventListener("pointermove", e => {
-    if (!drag) return;
-    if (Math.abs(e.clientY - drag.y) > 12) drag.moved = true;
-    setExpand(drag.screen, drag.expand + (drag.y - e.clientY) / 110);
-  });
-  const endDrag = () => {
-    /* A drag that raised the card is not a tap: it must not flip
-       the card or press whatever it started on. */
-    if (drag && drag.moved) pressEl = null;
-    drag = null;
-  };
-  el.addEventListener("pointerup", endDrag);
-  el.addEventListener("pointercancel", endDrag);
-  el.addEventListener("wheel", e => {
-    if (el.scrollHeight - el.clientHeight > 16) return;
-    const screen = el.closest(".screen");
-    setExpand(screen, (screen._expand || 0) + e.deltaY / 110);
+    lastCardScrollAt = performance.now();
+    if (queued) return;   /* one thumb move per frame, no more */
+    queued = true;
+    requestAnimationFrame(() => { queued = false; positionThumb(el); });
   }, { passive: true });
 });
-for (const id of ["screen-story", "screen-reveal"])
-  $(id).addEventListener("transitionend", e => {
-    if (e.propertyName === "--expand") updateScrollbars();
-  });
-window.addEventListener("resize", () => { fitVisible(); updateScrollbars(); });
+window.addEventListener("resize", updateScrollbars);
 if (document.fonts && document.fonts.ready)
-  document.fonts.ready.then(() => { fitVisible(); updateScrollbars(); });
+  document.fonts.ready.then(updateScrollbars);
 /* The card never flips on its own - tap the card or the button, tap again to flip back.
    Dragging to scroll the verse inside the card is not a tap and never flips it. */
 let cardPress = null;
-$("flipcard").addEventListener("pointerdown", e => { cardPress = { x: e.clientX, y: e.clientY }; });
+$("flipcard").addEventListener("pointerdown", e => {
+  cardPress = { x: e.clientX, y: e.clientY, at: performance.now(),
+                scrolling: performance.now() - lastCardScrollAt < 300 };
+});
 function flipCardTap(event) {
   if (!genuineTap(event)) return;
-  if (event && event.detail > 0 && cardPress &&
-      Math.hypot(event.clientX - cardPress.x, event.clientY - cardPress.y) > 12) return;
+  if (event && event.detail > 0 && cardPress) {
+    /* A drag that scrolled the verse is not a tap. */
+    if (Math.hypot(event.clientX - cardPress.x, event.clientY - cardPress.y) > 12) return;
+    /* A tap that only stopped the scroll momentum is not a tap
+       either — the card must not flip out from under the reader. */
+    if (cardPress.scrolling) return;
+    if (performance.now() - lastCardScrollAt < 120 &&
+        lastCardScrollAt > cardPress.at) return;
+  }
   toggleFlip();
 }
 let flipAt = -1000;
@@ -2100,9 +2121,9 @@ function toggleFlip(event) {
    here — it must never flip the card underneath.
    The handover is one soft motion both ways: what is on screen
    fades and settles down, then what replaces it rises gently into
-   the same place, while the heading fades with it (--expand
-   animates only for this). Nothing vanishes in one frame, and
-   Back returns the verse card exactly where it was left. */
+   the same place under the same heading. Nothing vanishes in one
+   frame, and Back returns the verse card exactly where it was
+   left, scroll place included. */
 let summaryBusy = false;   /* one handover at a time */
 let summaryToken = 0;      /* cancels a handover if the screen changes */
 const summaryReducedMotion = () =>
@@ -2119,26 +2140,18 @@ function openSummary(event) {
     summary.hidden = false;
     screen.classList.add("summary-open", "no-entrance");
     document.querySelector(".summary .card-scroll").scrollTop = 0;
-    fitGrow(screen, summary);
     if (!summaryReducedMotion()) summary.classList.add("summary-entering");
     requestAnimationFrame(updateScrollbars);
     setTimeout(() => {
       if (token !== summaryToken) return;
       summary.classList.remove("summary-entering");
-      screen.classList.remove("expand-animating");
       summaryBusy = false;
-      fitGrow(screen, summary);
       updateScrollbars();
     }, summaryReducedMotion() ? 0 : 700);
   };
-  if (summaryReducedMotion()) {
-    setExpand(screen, 0);   /* heading + underline back in view above the summary */
-    show();
-    return;
-  }
+  if (summaryReducedMotion()) { show(); return; }
   summaryBusy = true;
-  screen.classList.add("expand-animating", "summary-leaving-card");
-  setExpand(screen, 0);   /* heading + underline fade back in with the summary */
+  screen.classList.add("summary-leaving-card");
   setTimeout(show, 340);  /* let the verse card soften away first */
 }
 function hideSummary() {
@@ -2148,7 +2161,7 @@ function hideSummary() {
   if (s) { s.hidden = true; s.classList.remove("summary-entering", "summary-leaving"); }
   const r = $("screen-reveal");
   if (r) r.classList.remove("summary-open", "summary-leaving-card",
-                             "summary-returning", "expand-animating");
+                             "summary-returning");
 }
 function closeSummary(event) {
   if (event) event.stopPropagation();
@@ -2161,25 +2174,17 @@ function closeSummary(event) {
     summary.hidden = true;
     summary.classList.remove("summary-leaving");
     screen.classList.remove("summary-open");
-    fitGrow(screen, document.querySelector("#screen-reveal .scene"));
     if (!summaryReducedMotion()) screen.classList.add("summary-returning");
     requestAnimationFrame(updateScrollbars);
     setTimeout(() => {
       if (token !== summaryToken) return;
-      screen.classList.remove("summary-returning", "expand-animating");
+      screen.classList.remove("summary-returning");
       summaryBusy = false;
-      fitGrow(screen, document.querySelector("#screen-reveal .scene"));
       updateScrollbars();
     }, summaryReducedMotion() ? 0 : 700);
   };
-  if (summaryReducedMotion()) {
-    syncFlip();   /* restore the card rise matching its scroll position */
-    show();
-    return;
-  }
+  if (summaryReducedMotion()) { show(); return; }
   summaryBusy = true;
-  screen.classList.add("expand-animating");
-  syncFlip();   /* heading + card rise glide back to where the verse was left */
   summary.classList.add("summary-leaving");
   setTimeout(show, 340);  /* let the summary soften away first */
 }
@@ -2266,6 +2271,7 @@ function toggleSaveVerse(event) {
 function openMyVerses(event) {
   if (event) event.stopPropagation();
   if (!genuineTap(event)) return;
+  characterOrigin = null;
   closeMenu();
   renderMyVerses();
   go("myverses");
@@ -2310,7 +2316,7 @@ function nextScenario(event) {
   if (!genuineTap(event) || !current) return;
   let idx = nextStoryIndex(current);
   if (idx === currentIdx && STORIES[current].length > 1) idx = nextStoryIndex(current);
-  pick(current, idx);
+  pick(current, idx, undefined, true);   /* Back to {name} stays */
   const screen = $("screen-story");
   screen.classList.remove("next-swap");
   void screen.offsetWidth;
@@ -2320,7 +2326,7 @@ function nextScenario(event) {
 function anotherStory(event) {
   if (event) event.stopPropagation();
   if (!genuineTap(event) || !current) return;
-  pick(current);   /* next story, same feeling */
+  pick(current, undefined, undefined, true);   /* next story, same feeling */
 }
 /* Character page: jump into a real story where this character
    holds one of the two ways. No new list, no Moments. */
@@ -2334,27 +2340,34 @@ function readStoryWith(name, event) {
     });
   if (!matches.length) { showToast("No story with " + name + " yet."); return; }
   const [key, idx] = matches[Math.floor(Math.random() * matches.length)];
-  pick(key, idx);
+  /* Remember exactly where this character page and its family
+     list were left, so "Back to {name}" on the story/verse
+     returns here, and Back from here returns to the list. */
+  const group = currentCharacterGroup >= 0 ? currentCharacterGroup
+    : MAIN_CHARACTER_GROUPS.findIndex(g => g.names.includes(name));
+  characterOrigin = { name: name, group: group,
+    detailScroll: $("character-scroll").scrollTop,
+    listScroll: charactersListScroll };
+  pick(key, idx, undefined, true);
 }
 syncMenuSaved();
 function syncFlip() {
   const flipped = $("flipcard").classList.contains("flipped");
-  /* Each side keeps the rise matching its own scroll position:
-     flipping to the verse or back to the choice restores that
-     side's place, up at Home's line or resting below the title. */
-  setExpand($("screen-reveal"), expandFor(flipped
-    ? document.querySelector(".face.back .card-scroll")
-    : document.querySelector(".face.front .card-scroll")));
   $("flipcard").setAttribute("aria-pressed", flipped);
   $("screen-reveal").classList.toggle("flipped", flipped);
   $("flipbtn").textContent = flipped ? "← Flip back" : "See the verse ↻";
+  /* The Share/Save row appears with the verse and the card gets
+     a little shorter: re-measure the gold scroll line once,
+     here — never during the scroll itself. */
+  requestAnimationFrame(updateScrollbars);
 }
 /* Screenshot / deep-link states: #love (next story), #love-1 (choice 1, flipped),
    #love-s22 (story 23 of Love), #love-s22-0 (that story, choice 0, flipped) */
 const hash = location.hash.replace("#","");
 const savedOpen = hash ? null : loadOpen();
 if (savedOpen) {
-  pick(savedOpen.key, savedOpen.idx);
+  characterOrigin = savedOpen.origin || null;
+  pick(savedOpen.key, savedOpen.idx, undefined, true);
   if (savedOpen.screen === "reveal" && (savedOpen.choice === 0 || savedOpen.choice === 1)) {
     choose(savedOpen.choice, true);
     const card = $("flipcard");
