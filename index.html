@@ -59,7 +59,8 @@
   .phone { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
   .feel, .random, .option, .flipbtn, .actions button, .homebtn,
   .menubtn, .menu-item, .char-back,
-  .seemore, .summary-close, .summary-back { touch-action: manipulation; }
+  .seemore, .summary-close, .summary-back, .verse-actions button,
+  .char-read, .saved-card, .saved-remove { touch-action: manipulation; }
   /* Three-line menu: top-left for now, inside the border, home
      screen only — easy to reach while testing. It mirrors
      Home's black-and-gold pill language and never moves the
@@ -91,13 +92,15 @@
   .phone.card-open .menubtn { opacity: 0; visibility: hidden; pointer-events: none;
              transition: opacity .16s var(--ease-soft), visibility 0s linear .16s,
                          transform .28s var(--ease-soft), border-color .28s var(--ease-soft); }
-  .menu-backdrop { position: absolute; inset: 0; z-index: 28; display: none; }
+  .menu-backdrop { position: absolute; inset: 0; z-index: 28; display: none;
+             background: rgba(5,3,2,.62); backdrop-filter: blur(7px) brightness(.72);
+             -webkit-backdrop-filter: blur(7px) brightness(.72); }
   .menu-backdrop.open { display: block; }
   .menu-panel { position: absolute; z-index: 31;
              top: calc(clamp(14px, 2.2dvh, 20px) + 54px); left: clamp(16px, 4.5vw, 20px);
              width: min(232px, 72vw); padding: 8px; border-radius: 20px;
              border: 1px solid rgba(217,184,119,.55);
-             background: linear-gradient(165deg, #221709, #100a05 70%);
+             background: linear-gradient(165deg, #2a1c0b, #140d06 70%);
              box-shadow: 0 28px 56px rgba(0,0,0,.7), inset 0 1px 0 rgba(255,227,163,.16);
              opacity: 0; visibility: hidden; pointer-events: none;
              transform: translateY(-8px) scale(.97); transform-origin: 12% 0;
@@ -336,11 +339,6 @@
   .flipcard { position: relative; width: 100%; height: 100%; min-height: 0; cursor: pointer;
               transform-style: preserve-3d; will-change: transform;
               transition: transform .88s var(--ease-flip); }
-  .tap-hint { position: absolute; left: 0; right: 0; bottom: 0; text-align: center;
-              padding: clamp(14px, 2.2dvh, 20px) 12px clamp(12px, 2dvh, 18px);
-              font-size: clamp(11px, 1.7dvh, 14px); letter-spacing: .14em;
-              text-transform: uppercase; color: #e8a441; pointer-events: none;
-              background: linear-gradient(rgba(12,8,5,0), rgba(12,8,5,.92) 45%); }
   /* Front of the placard: "You chose · …'s way" and the choice itself,
      with room around both. */
   .face .eyebrow { font-size: clamp(12px, 1.9dvh, 14.5px); letter-spacing: .22em;
@@ -375,7 +373,7 @@
   .story-card .card-scroll { padding: clamp(12px, 2.4dvh, 24px) clamp(18px, 5.5vw, 28px) clamp(26px, 4.8dvh, 42px); }
   /* Bottom margin reserves the tap-hint zone: scrolling text stops above
      the hint and can never slide underneath it. */
-  .face .card-scroll { margin-bottom: clamp(36px, 5.1dvh, 44px);
+  .face .card-scroll { margin-bottom: 0;
                 padding: clamp(10px, 1.8dvh, 16px) clamp(24px, 6.5vw, 34px) clamp(18px, 3dvh, 28px); }
   /* The chosen way stays static at the top of the card — "Janamejaya's
      way" is always there while the verse scrolls underneath it. */
@@ -384,8 +382,8 @@
                 padding: clamp(18px, 3dvh, 26px) clamp(24px, 6.5vw, 34px) 0; }
   .face-head .rule { margin: clamp(10px, 1.8dvh, 16px) 0 2px; }
   /* Verse side: no tap-hint zone holding the scroll back — the verse
-     scrolls all the way down to the card's bottom line, where the
-     source and then "See more" wait at the very end. */
+     scrolls all the way down to the card's bottom line, where
+     "See more" waits at the very end. */
   .face.back .card-scroll { margin-bottom: 0;
                 padding-bottom: clamp(16px, 2.6dvh, 24px); }
   .card-inner { margin: auto 0; width: 100%; display: flex; flex-direction: column;
@@ -410,8 +408,8 @@
   .rule span { flex: none; width: 8px; height: 8px; background: #e8a441; transform: rotate(45deg);
           box-shadow: 0 0 10px rgba(232,164,65,.6); }
   /* Inside the verse: each part breathes on its own — the shloka, its
-     English reading under it, then a clear gap before the meaning, the
-     why, and finally the source, small at the very bottom. If the
+     English reading under it, the verse source directly below that,
+     then a clear gap before the meaning and the why. If the
      matter is long, it scrolls inside the card (gold line on the
      right) instead of squeezing together. */
   .sanskrit { font-size: clamp(18px, 2.9dvh, 23px); line-height: 1.6; color: #ffe9bb; }
@@ -421,10 +419,14 @@
              margin-top: clamp(24px, 4dvh, 36px); }
   .why { font-size: clamp(14.5px, 2.15dvh, 17px); line-height: 1.65; color: #d9b877; font-style: italic;
          margin-top: clamp(20px, 3.4dvh, 30px); }
-  /* Source sits a little higher than before, closer under the why. */
+  /* One verse source only, small and gold, centered directly below
+     the Sanskrit and its English reading — never repeated at the
+     bottom of the card or at the end of "See more". */
   .source { font-size: clamp(10.5px, 1.5dvh, 12.5px); letter-spacing: .1em; text-transform: uppercase;
-            line-height: 1.6; color: #a98a58; margin-top: clamp(14px, 2.2dvh, 20px); }
-  /* "See more" — after the source, at the very bottom of the scroll.
+            line-height: 1.6; text-align: center; color: #c39a52;
+            margin-top: clamp(12px, 2dvh, 18px); }
+  .source + .meaning { margin-top: clamp(20px, 3.2dvh, 28px); }
+  /* "See more" — at the very bottom of the scroll, after the why.
      Tapping it opens the detailed summary. */
   .seemore { flex: none; font-family: inherit; cursor: pointer;
             margin-top: clamp(18px, 3dvh, 26px); padding: 11px 26px;
@@ -511,14 +513,13 @@
   .sum-text { margin-top: 7px; font-size: clamp(15px, 2.2dvh, 16.5px);
             line-height: 1.72; color: #f3e9d2; }
   .sum-text + .sum-text { margin-top: 10px; }
-  .summary .source { text-align: center; margin-top: clamp(22px, 3.6dvh, 30px); }
   .summary-close { flex: none; font-family: inherit; cursor: pointer;
             margin: 4px clamp(16px, 4.5vw, 22px) clamp(14px, 2.2dvh, 20px);
             border-radius: 999px; padding: clamp(11px, 1.8dvh, 15px) 10px;
             font-size: clamp(14px, 2dvh, 16px); font-weight: 700;
             border: none; background: linear-gradient(#f0bc63, #d9932e); color: #241503; }
   .summary-close:active { transform: scale(.99); }
-  /* No Sanskrit for this story: the meaning is the hero, then source + why. */
+  /* No Sanskrit for this story: the meaning is the hero. */
   .back.no-verse .meaning { font-size: clamp(18px, 3.1dvh, 23px); line-height: 1.65;
             color: #ffe9bb; margin-top: clamp(16px, 3dvh, 28px); }
   .back.no-verse .why { font-size: clamp(14px, 2.2dvh, 17px); }
@@ -706,6 +707,115 @@
                     font-size: clamp(14px, 2dvh, 16px); border: 1px solid rgba(217,184,119,.45);
                     background: rgba(26,18,10,.85); color: #f3e9d2; }
   .actions button.primary { background: linear-gradient(#f0bc63, #d9932e); color: #241503; border: none; font-weight: 700; }
+
+  /* Chosen-way front, filled: character initial medallion, the
+     story title, the chosen way big, one quiet expect line. */
+  .front-initial { flex: none; width: clamp(62px, 9dvh, 76px); height: clamp(62px, 9dvh, 76px);
+            display: grid; place-items: center; border-radius: 50%;
+            font-size: clamp(28px, 4.2dvh, 34px); color: #ffe9bb;
+            border: 1px solid rgba(217,184,119,.65);
+            background: radial-gradient(circle at 50% 30%, rgba(232,164,65,.4), rgba(26,18,10,.96) 74%);
+            box-shadow: inset 0 1px 0 rgba(255,227,163,.28), 0 0 22px rgba(232,164,65,.22);
+            text-shadow: 0 0 14px rgba(232,164,65,.55); }
+  .front-story-title { margin-top: clamp(14px, 2.4dvh, 22px);
+            font-size: clamp(17px, 2.7dvh, 21px); line-height: 1.4; color: #d9b877; font-style: italic; }
+  .front .story { font-size: clamp(23px, 3.9dvh, 30px); line-height: 1.5; color: #ffe9bb; }
+  .front-expect { margin-top: clamp(16px, 2.8dvh, 26px);
+            font-size: clamp(13.5px, 2dvh, 15.5px); line-height: 1.55; color: #a99572; font-style: italic; }
+  .face.front .card-scroll { margin-bottom: 0; }
+  /* Small gold headings over Meaning and Why this verse. */
+  .verse-label { margin-top: clamp(24px, 4dvh, 36px);
+            font-size: clamp(11px, 1.6dvh, 12.5px); letter-spacing: .24em;
+            text-transform: uppercase; color: #c39a52; }
+  .verse-label + .meaning, .verse-label + .why { margin-top: 9px; }
+  .source + .verse-label { margin-top: clamp(22px, 3.6dvh, 32px); }
+  /* After the verse: Share / Save / Another story, one quiet row.
+     Hidden until the card is flipped, so the front stays roomy. */
+  .verse-actions { flex: none; display: none; gap: 8px; margin-top: clamp(9px, 1.5dvh, 13px); }
+  #screen-reveal.flipped .verse-actions { display: flex; }
+  .verse-actions button { font-family: inherit; cursor: pointer; flex: 1; min-width: 0;
+            border-radius: 999px; padding: clamp(10px, 1.7dvh, 13px) 6px;
+            font-size: clamp(13px, 1.9dvh, 15px); line-height: 1.15;
+            border: 1px solid rgba(217,184,119,.5);
+            background: rgba(26,18,10,.92); color: #ffe9bb;
+            transition: transform .28s var(--ease-soft), border-color .28s var(--ease-soft); }
+  .verse-actions button:active { transform: scale(.985); border-color: #e8a441; }
+  .verse-actions button.saved { border-color: #e8a441; color: #ffd98a;
+            background: rgba(64,42,14,.92); }
+  /* Try the other way: quiet text only, never a second gold button. */
+  .actions.quiet { justify-content: center; margin-top: clamp(6px, 1.1dvh, 10px); }
+  .actions.quiet button { flex: none; border: none; background: transparent;
+            padding: 7px 16px; font-size: clamp(13.5px, 2dvh, 15px);
+            color: #b7a37e; text-decoration: underline;
+            text-decoration-color: rgba(217,184,119,.45); text-underline-offset: 4px; }
+  #screen-reveal.summary-open .verse-actions { display: none; }
+  /* One small toast for share/save feedback, above the buttons. */
+  .toast { position: absolute; z-index: 40; left: 50%; bottom: calc(clamp(86px, 13dvh, 112px) + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+            transform: translate(-50%, 10px); opacity: 0; pointer-events: none;
+            max-width: 86%; padding: 11px 20px; border-radius: 999px; text-align: center;
+            border: 1px solid rgba(217,184,119,.65); background: rgba(32,21,10,.97);
+            color: #ffe9bb; font-size: 14.5px; line-height: 1.35;
+            box-shadow: 0 16px 36px rgba(0,0,0,.6);
+            transition: opacity .38s var(--ease-soft), transform .38s var(--ease-soft); }
+  .toast.on { opacity: 1; transform: translate(-50%, 0); }
+  /* Warm grade on every character painting, so bright colours sit
+     inside the black-and-gold frame. Gentle and respectful. */
+  .char-thumb, .char-choice-img, .char-hero {
+            filter: sepia(.3) saturate(.78) contrast(1.03) brightness(.93); }
+  /* Read a story with this character, on the character page. */
+  .char-read { display: block; width: 100%; font-family: inherit; cursor: pointer;
+            margin-top: clamp(16px, 2.6dvh, 22px); border-radius: 999px;
+            padding: clamp(12px, 2dvh, 15px) 14px; font-size: clamp(15px, 2.2dvh, 17px);
+            font-weight: 700; border: none;
+            background: linear-gradient(#f0bc63, #d9932e); color: #241503; }
+  .char-read:active { transform: scale(.99); }
+  /* My verses: same overlay language as Characters. */
+  #screen-myverses.on, #screen-myverses.leaving {
+           position: absolute; inset: 0; z-index: 10; pointer-events: auto;
+           padding: clamp(58px, 7.6dvh, 68px) clamp(14px, 4vw, 18px)
+                    calc(clamp(16px, 2.4dvh, 24px) + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px))); }
+  #screen-myverses.leaving { z-index: 9; pointer-events: none;
+           opacity: 1; transition: opacity .58s var(--ease-soft); }
+  #screen-myverses.leaving.fade-out { opacity: 0; }
+  #screen-myverses.on .eyebrow, #screen-myverses.on .title-line,
+  #screen-myverses.on h1, #screen-myverses.on .sub { animation: title-in .62s var(--ease-soft) both; }
+  #screen-myverses.on .char-panel { animation: card-rise .7s var(--ease-soft) both; }
+  .saved-list { display: flex; flex-direction: column; gap: clamp(8px, 1.3dvh, 11px); }
+  .saved-card { font-family: inherit; cursor: pointer; width: 100%; text-align: left;
+           padding: 14px 16px; border-radius: 20px;
+           border: 1px solid rgba(217,184,119,.38);
+           background: linear-gradient(165deg, #1a120a, #0c0805); color: #f3e9d2; }
+  .saved-card:active { border-color: #e8a441; }
+  .saved-feel { display: block; font-size: 11px; letter-spacing: .22em;
+           text-transform: uppercase; color: #c39a52; }
+  .saved-title { display: block; margin-top: 5px; font-size: 17px; line-height: 1.3; color: #ffe9bb; }
+  .saved-line { display: block; margin-top: 5px; font-size: 14px; line-height: 1.5; color: #b7a37e; }
+  .saved-row { display: flex; align-items: center; gap: 8px; }
+  .saved-row .saved-card { flex: 1; min-width: 0; }
+  .saved-remove { flex: none; width: 40px; height: 40px; border-radius: 50%;
+           font-family: inherit; cursor: pointer; font-size: 17px; line-height: 1;
+           border: 1px solid rgba(217,184,119,.4); background: rgba(26,18,10,.9); color: #b7a37e; }
+  .saved-empty { text-align: center; padding: clamp(28px, 6dvh, 48px) 18px;
+           font-size: 16px; line-height: 1.65; color: #a99572; font-style: italic; }
+  /* Desktop: the phone frame stays, the empty sides become a quiet
+     gold frame with a sunrise glow and vertical title, never blank. */
+  @media (min-width: 900px) {
+    body { background:
+             radial-gradient(ellipse 42% 55% at 12% 42%, rgba(232,164,65,.16), rgba(232,164,65,0) 65%),
+             radial-gradient(ellipse 42% 55% at 88% 42%, rgba(232,164,65,.16), rgba(232,164,65,0) 65%),
+             radial-gradient(ellipse 60% 34% at 50% -8%, rgba(232,164,65,.2), rgba(232,164,65,0) 65%),
+             linear-gradient(#0d0906, #070503 60%); }
+    body::before, body::after { content: "Mahabharata Stories · Nine feelings · One quiet minute";
+             position: fixed; top: 50%; z-index: 0; pointer-events: none;
+             writing-mode: vertical-rl; font-size: 13px; letter-spacing: .42em;
+             text-transform: uppercase; color: rgba(195,154,82,.55);
+             padding: 26px 10px; border-top: 1px solid rgba(217,184,119,.35);
+             border-bottom: 1px solid rgba(217,184,119,.35);
+             transform: translateY(-50%); white-space: nowrap; }
+    body::before { left: clamp(18px, 6vw, 96px); transform: translateY(-50%) rotate(180deg); }
+    body::after { right: clamp(18px, 6vw, 96px); }
+    .phone { z-index: 1; box-shadow: 0 0 90px rgba(232,164,65,.13), 0 40px 90px rgba(0,0,0,.75); }
+  }
   /* Short phones: chrome steps down; card text keeps its size and the
      card scrolls inside if the matter is too much. */
   @media (max-height: 700px) {
@@ -716,8 +826,7 @@
   @media (max-height: 600px) {
     .sun { display: none; }
     .face .card-scroll { padding: 16px 22px 18px; margin-bottom: 34px; }
-    .tap-hint { padding: 12px 10px 10px; }
-    .rule { margin: 10px 0; }
+      .rule { margin: 10px 0; }
     .flipbtn { padding: 9px 10px; }
     .actions button { padding: 9px 10px; }
     .option { padding: 10px 14px; }
@@ -789,6 +898,10 @@
       <span class="mark" aria-hidden="true">♟</span>
       <span>Characters<small>The main people of the epic</small></span>
     </button>
+    <button class="menu-item" id="menu-myverses" role="menuitem" onclick="openMyVerses(event)">
+      <span class="mark" aria-hidden="true">❧</span>
+      <span>My verses<small id="menu-myverses-sub">Verses you saved on this phone</small></span>
+    </button>
     <a class="menu-item" role="menuitem" onclick="closeMenu()"
        href="mailto:praneethgandi3@gmail.com?subject=Mahabharata%20Stories%20Feedback">
       <span class="mark" aria-hidden="true">✉</span>
@@ -840,11 +953,13 @@
           </div>
           <div class="card-scroll">
             <div class="card-inner">
+              <div class="front-initial" id="front-initial" aria-hidden="true"></div>
+              <p class="front-story-title" id="front-story-title"></p>
               <p class="story" id="reveal-choice"></p>
+              <p class="front-expect">A verse for this way is waiting<br>on the other side of the card.</p>
             </div>
           </div>
           <div class="scrollbar" aria-hidden="true"><div class="scrollthumb"></div></div>
-          <p class="tap-hint" id="front-hint">Tap card to see the verse ↻</p>
         </div>
         <div class="face back">
           <!-- Static heading: the chosen way never scrolls away. -->
@@ -856,10 +971,12 @@
             <div class="card-inner">
               <p class="sanskrit" id="reveal-sanskrit"></p>
               <p class="translit" id="reveal-translit"></p>
-              <p class="meaning" id="reveal-meaning"></p>
-              <p class="why" id="reveal-why"></p>
               <p class="source" id="reveal-source"></p>
-              <button class="seemore" onclick="openSummary(event)">See more ↓</button>
+              <p class="verse-label">Meaning</p>
+              <p class="meaning" id="reveal-meaning"></p>
+              <p class="verse-label">Why this verse</p>
+              <p class="why" id="reveal-why"></p>
+              <button class="seemore" onclick="openSummary(event)">Sit with this ↓</button>
             </div>
           </div>
           <div class="scrollbar" aria-hidden="true"><div class="scrollthumb"></div></div>
@@ -867,15 +984,20 @@
       </div>
     </div>
     <button class="flipbtn" id="flipbtn" onclick="toggleFlip(event)">See the verse ↻</button>
-    <div class="actions">
-      <button class="primary" onclick="tryOtherWay(event)">Try the other way</button>
+    <div class="verse-actions" id="verse-actions">
+      <button id="share-btn" onclick="shareCard(event)">Share card</button>
+      <button id="save-btn" onclick="toggleSaveVerse(event)">Save verse</button>
+      <button id="another-btn" onclick="anotherStory(event)">Another story</button>
     </div>
-    <!-- Detailed summary, opened by "See more" under the source.
-         A deeper explanation built only from what is already
-         known — the story, both ways, the meaning, the why and
-         the source — written out in normal reading size. The
-         Sanskrit stays on the verse card; it is not repeated
-         here in bigger letters. -->
+    <div class="actions quiet">
+      <button onclick="tryOtherWay(event)">Try the other way</button>
+    </div>
+    <!-- Detailed summary, opened by "See more" at the bottom of
+         the verse card. A deeper explanation built only from what
+         is already known — the story, both ways, the meaning and
+         the why — written out in normal reading size. The Sanskrit
+         and its source stay on the verse card; neither is repeated
+         here. -->
     <div class="summary" id="summary" hidden>
       <div class="summary-top">
         <button class="summary-back" onclick="closeSummary(event)">← Back</button>
@@ -885,7 +1007,6 @@
           <p class="eyebrow" id="summary-way"></p>
           <div class="rule"><span></span></div>
           <div id="summary-body"></div>
-          <p class="source" id="summary-source"></p>
         </div>
       </div>
       <div class="scrollbar" aria-hidden="true"><div class="scrollthumb"></div></div>
@@ -929,6 +1050,20 @@
       </div>
     </div>
   </section>
+  <!-- Screen 6: My verses — saved on this phone only. Tap one to
+       open its story and verse again; × removes it. -->
+  <section class="screen" id="screen-myverses">
+    <p class="eyebrow">Mahabharata Stories</p>
+    <div class="title-line" aria-hidden="true"></div>
+    <h1>My verses</h1>
+    <p class="sub">Saved on this phone, for a quiet minute.</p>
+    <div class="char-panel">
+      <div class="char-scroll" id="myverses-scroll">
+        <div id="myverses-list"></div>
+      </div>
+    </div>
+  </section>
+  <p class="toast" id="toast" role="status" aria-live="polite"></p>
 </main>
 
 <script>
@@ -938,8 +1073,8 @@ const FEELINGS = {
   sad:     { name: "Sad",     mark: "☾" },
   angry:   { name: "Angry",   mark: "♨" },
   brave:   { name: "Brave",   mark: "⚔" },
-  afraid:  { name: "Afraid",  mark: "◐" },
-  jealous: { name: "Jealous", mark: "◑" },
+  afraid:  { name: "Afraid",  mark: "☁" },
+  jealous: { name: "Jealous", mark: "◉" },
   wonder:  { name: "Wonder",  mark: "✦" },
   peace:   { name: "Peace",   mark: "❀" },
 };
@@ -1452,6 +1587,7 @@ function openCharacter(name, event) {
   $("character-head").innerHTML = hero +
     `<h1 class="char-detail-name">${esc(name)}</h1>` +
     `<p class="char-traits">${info.traits.map(esc).join(" · ")}</p>` +
+    `<button class="char-read" onclick="readStoryWith('${name}', event)">Read a story with ${esc(name)}</button>` +
     `<h2 class="char-family-label">Family</h2>` +
     `<div class="char-family-lines">` +
       familyRows.map(row =>
@@ -1566,7 +1702,7 @@ function go(screen, fromHome, instant) {
      screens it must not even take keyboard focus. */
   $("menubtn").inert = screen !== "feel";
   navAt = performance.now();
-  for (const s of ["feel","story","reveal","characters","character"]) {
+  for (const s of ["feel","story","reveal","characters","character","myverses"]) {
     $("screen-"+s).classList.toggle("on", s === screen);
     if (s === screen) $("screen-"+s).classList.remove("leaving", "fade-out");
   }
@@ -1650,7 +1786,7 @@ function tryOtherWay(event) {
 }
 /* Tapping the flashcard or the blurred background never navigates:
    the story card has no tap action at all, and overlay taps stop here. */
-for (const id of ["screen-story", "screen-reveal", "screen-characters", "screen-character"])
+for (const id of ["screen-story", "screen-reveal", "screen-characters", "screen-character", "screen-myverses"])
   $(id).addEventListener("click", e => e.stopPropagation());
 function setTitle(el, title) { el.textContent = title; }
 const wayOf = character => character + (character.endsWith("s") ? "' way" : "'s way");
@@ -1729,26 +1865,17 @@ function buildSummary(feelingKey, story, character, label, otherCharacter, other
   const feeling = FEELINGS[feelingKey].name.toLowerCase();
   const lens = FEELING_LENS[feelingKey];
   return [
-    summarySection("The moment, slowly", [
-      `You came to this story feeling ${feeling}. Read the moment once more, slowly: ${story}`,
+    summarySection("The moment", [
+      `You came here feeling ${feeling}, and chose ${wayOf(character)}: “${label}.”`,
       lens.notice,
     ]),
-    summarySection("The two ways in front of you", [
-      `One road was ${wayOf(otherCharacter)}: “${otherLabel}.” You chose ${wayOf(character)}: “${label}.”`,
-      "Seeing both roads together shows what was really at stake — not only what happened, but how a person answers it. The verse on the card belongs to the way you chose, so it speaks to that road. The other road is still there, in the story, if you want to try it after this.",
-    ]),
-    summarySection("What the verse is saying underneath", [
-      `In plain words, the verse says: “${meaning}”`,
-      `This is bigger than one scene in an old story. It holds your feeling — ${feeling} — up like a mirror, so you can see it clearly for a moment instead of only feeling it from the inside.`,
-    ]),
-    summarySection("Why this way, for this feeling", [
+    summarySection("What the verse means", [
+      `“${meaning}”`,
       why,
-      `That is why ${wayOf(character)} is paired with feeling ${feeling}: it shows one honest answer to that feeling. Not the only answer, and not a promise that it is easy — just a clear way to look at what the feeling is asking of you.`,
     ]),
     summarySection("Carry this with you", [
       lens.question,
       lens.carry,
-      `If you remember one line from this card, remember ${wayOf(character)}: “${label}.”`,
     ]),
   ].join("");
 }
@@ -1766,6 +1893,8 @@ function choose(idx, instant, event) {
   $("reveal-feel").textContent = "You feel " + FEELINGS[current].name.toLowerCase();
   setTitle($("reveal-title"), title);
   $("reveal-choice").textContent = label;
+  $("front-initial").textContent = character[0];
+  $("front-story-title").textContent = title;
   $("reveal-choice-way").textContent = "You chose · " + wayOf(character);
   $("reveal-way").textContent = wayOf(character);
   $("reveal-sanskrit").innerText = sanskrit;
@@ -1773,17 +1902,16 @@ function choose(idx, instant, event) {
   $("reveal-translit").innerText = reading;
   $("reveal-translit").style.display = "";
   $("reveal-meaning").textContent = meaning;
-  $("reveal-source").textContent = cleanSource(source);
+  $("reveal-source").textContent = "Verse source — " + cleanSource(source);
   $("reveal-why").textContent = why;
   /* The detailed summary behind "See more": a deeper explanation
      written from the story, both ways, the meaning and the why.
      The Sanskrit and its reading stay on the verse card only. */
   const otherCharacter = idx === 0 ? bChar : aChar;
   const otherLabel = idx === 0 ? bLabel : aLabel;
-  $("summary-way").textContent = "A deeper look · " + wayOf(character);
+  $("summary-way").textContent = "Sit with this · " + wayOf(character);
   $("summary-body").innerHTML = buildSummary(
     current, story, character, label, otherCharacter, otherLabel, meaning, why);
-  $("summary-source").textContent = "Verse source — " + cleanSource(source);
   hideSummary();
   $("screen-reveal").classList.remove("no-entrance");
   document.querySelector(".summary .card-scroll").scrollTop = 0;
@@ -1791,7 +1919,6 @@ function choose(idx, instant, event) {
   back.classList.remove("no-verse");
   document.querySelectorAll(".face .card-scroll").forEach(f => { f.scrollTop = 0; });
   setExpand($("screen-reveal"), 0);
-  $("front-hint").textContent = "Tap card to see the verse ↻";
   /* Set the card to its starting side while it is still hidden, with
      no animation - otherwise a card left flipped from the other way
      would spin back into view: the lightning flash. */
@@ -1803,6 +1930,7 @@ function choose(idx, instant, event) {
   syncFlip();
   requestAnimationFrame(() => fitGrow($("screen-reveal"),
     document.querySelector("#screen-reveal .scene")));
+  syncSaveButton();
   saveOpen("reveal");
   requestAnimationFrame(() => { card.style.transition = ""; });
 }
@@ -2024,6 +2152,144 @@ function closeSummary(event) {
   summary.classList.add("summary-leaving");
   setTimeout(show, 340);  /* let the summary soften away first */
 }
+
+/* Share / save / another story, after the verse. Share sends one
+   small card: feeling, chosen way, one line, and the public link.
+   Save keeps the verse on this phone only (My verses in the menu). */
+const PUBLIC_LINK = "https://gandipraneeth.github.io/mahabharata-feeling-sample/";
+const SAVED_KEY = "mahabharata-feeling-saved-v1";
+let toastTimer = null;
+function showToast(text) {
+  const t = $("toast"); t.textContent = text; t.classList.add("on");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove("on"), 2600);
+}
+function currentWay() {
+  const character = currentChoice === 0 ? currentStory[2] : currentStory[4];
+  const label = currentChoice === 0 ? currentStory[3] : currentStory[5];
+  const block = currentStory.slice(currentChoice === 0 ? 6 : 12, currentChoice === 0 ? 12 : 18);
+  return { character, label, source: block[0], meaning: block[3] };
+}
+async function shareCard(event) {
+  if (event) event.stopPropagation();
+  if (!genuineTap(event) || !currentStory) return;
+  const { character, label, meaning } = currentWay();
+  const text = `I felt ${FEELINGS[current].name.toLowerCase()} today. ` +
+    `From “${currentStory[0]}” I chose ${wayOf(character)}: “${label}.”\n` +
+    `“${meaning}”\n${PUBLIC_LINK}`;
+  if (navigator.share) {
+    try { await navigator.share({ title: "Mahabharata Stories", text }); return; }
+    catch (e) { if (e && e.name === "AbortError") return; }
+  }
+  try {
+    await navigator.clipboard.writeText(text);
+    showToast("Card copied — paste it anywhere.");
+  } catch (e) {
+    const ta = document.createElement("textarea");
+    ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+    document.body.appendChild(ta); ta.select();
+    try { document.execCommand("copy"); showToast("Card copied — paste it anywhere."); }
+    catch (e2) { showToast("Copy did not work here — try again."); }
+    ta.remove();
+  }
+}
+function loadSaved() {
+  try { const a = JSON.parse(localStorage.getItem(SAVED_KEY)); return Array.isArray(a) ? a : []; }
+  catch (e) { return []; }
+}
+function storeSaved(a) {
+  try { localStorage.setItem(SAVED_KEY, JSON.stringify(a)); } catch (e) {}
+  syncMenuSaved();
+}
+function savedId(key, idx, choice) { return key + "-" + idx + "-" + choice; }
+function syncSaveButton() {
+  const btn = $("save-btn"); if (!btn || !currentStory) return;
+  const on = loadSaved().some(v => v.id === savedId(current, currentIdx, currentChoice));
+  btn.textContent = on ? "Saved ✓" : "Save verse";
+  btn.classList.toggle("saved", on);
+}
+function syncMenuSaved() {
+  const el = $("menu-myverses-sub"); if (!el) return;
+  const n = loadSaved().length;
+  el.textContent = n ? n + (n === 1 ? " verse saved on this phone" : " verses saved on this phone")
+                     : "Verses you saved on this phone";
+}
+function toggleSaveVerse(event) {
+  if (event) event.stopPropagation();
+  if (!genuineTap(event) || !currentStory) return;
+  const { character, label, source, meaning } = currentWay();
+  const id = savedId(current, currentIdx, currentChoice);
+  let saved = loadSaved();
+  if (saved.some(v => v.id === id)) {
+    saved = saved.filter(v => v.id !== id);
+    storeSaved(saved); syncSaveButton();
+    showToast("Removed from My verses.");
+  } else {
+    saved.unshift({ id, key: current, idx: currentIdx, choice: currentChoice,
+      title: currentStory[0], character, label, meaning,
+      source: cleanSource(source) });
+    storeSaved(saved); syncSaveButton();
+    showToast("Saved. Find it in the menu — My verses.");
+  }
+}
+function openMyVerses(event) {
+  if (event) event.stopPropagation();
+  if (!genuineTap(event)) return;
+  closeMenu();
+  renderMyVerses();
+  go("myverses");
+}
+function renderMyVerses() {
+  const saved = loadSaved();
+  $("myverses-list").innerHTML = saved.length
+    ? `<div class="saved-list">` + saved.map(v =>
+        `<div class="saved-row">` +
+        `<button class="saved-card" onclick="openSavedVerse('${v.id}', event)">` +
+          `<span class="saved-feel">You felt ${esc(FEELINGS[v.key].name.toLowerCase())} · ${esc(wayOf(v.character))}</span>` +
+          `<span class="saved-title">${esc(v.title)}</span>` +
+          `<span class="saved-line">“${esc(v.meaning)}”</span>` +
+          `<span class="saved-line">${esc(v.source)}</span>` +
+        `</button>` +
+        `<button class="saved-remove" aria-label="Remove saved verse" onclick="removeSavedVerse('${v.id}', event)">×</button>` +
+        `</div>`).join("") + `</div>`
+    : `<p class="saved-empty">No saved verses yet.<br>Read a story, see the verse,<br>then tap Save verse.</p>`;
+  $("myverses-scroll").scrollTop = 0;
+}
+function openSavedVerse(id, event) {
+  if (event) event.stopPropagation();
+  if (!genuineTap(event)) return;
+  const v = loadSaved().find(x => x.id === id);
+  if (!v || !STORIES[v.key] || !STORIES[v.key][v.idx]) return;
+  pick(v.key, v.idx);
+  choose(v.choice, true);   /* opens flipped, straight on the verse */
+}
+function removeSavedVerse(id, event) {
+  if (event) event.stopPropagation();
+  if (!genuineTap(event)) return;
+  storeSaved(loadSaved().filter(v => v.id !== id));
+  renderMyVerses();
+  showToast("Removed from My verses.");
+}
+function anotherStory(event) {
+  if (event) event.stopPropagation();
+  if (!genuineTap(event) || !current) return;
+  pick(current);   /* next story, same feeling */
+}
+/* Character page: jump into a real story where this character
+   holds one of the two ways. No new list, no Moments. */
+function readStoryWith(name, event) {
+  if (event) event.stopPropagation();
+  if (!genuineTap(event)) return;
+  const matches = [];
+  for (const key of ORDER)
+    STORIES[key].forEach((story, idx) => {
+      if (story[2] === name || story[4] === name) matches.push([key, idx]);
+    });
+  if (!matches.length) { showToast("No story with " + name + " yet."); return; }
+  const [key, idx] = matches[Math.floor(Math.random() * matches.length)];
+  pick(key, idx);
+}
+syncMenuSaved();
 function syncFlip() {
   const flipped = $("flipcard").classList.contains("flipped");
   /* Each side keeps the rise matching its own scroll position:
@@ -2033,6 +2299,7 @@ function syncFlip() {
     ? document.querySelector(".face.back .card-scroll")
     : document.querySelector(".face.front .card-scroll")));
   $("flipcard").setAttribute("aria-pressed", flipped);
+  $("screen-reveal").classList.toggle("flipped", flipped);
   $("flipbtn").textContent = flipped ? "← Flip back" : "See the verse ↻";
 }
 /* Screenshot / deep-link states: #love (next story), #love-1 (choice 1, flipped),
