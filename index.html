@@ -59,7 +59,7 @@
   .phone { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
   .feel, .random, .option, .flipbtn, .actions button, .homebtn,
   .menubtn, .menu-item, .char-back,
-  .seemore, .summary-close, .summary-back, .verse-actions button,
+  .seemore, .summary-close, .summary-back, .verse-actions button, .next-scenario,
   .char-read, .saved-card, .saved-remove { touch-action: manipulation; }
   /* Three-line menu: top-left for now, inside the border, home
      screen only — easy to reach while testing. It mirrors
@@ -236,6 +236,18 @@
            animation: card-rise .7s var(--ease-soft) both; will-change: transform, opacity; }
   #screen-story.on .options {
            animation: card-rise .7s var(--ease-soft) .08s both; will-change: transform, opacity; }
+  #screen-story.on .next-scenario-row {
+           animation: card-rise .7s var(--ease-soft) .14s both; will-change: transform, opacity; }
+  /* Next scenario, same feeling: the new card settles in softly
+     in place — no trip Home, no instant swap. */
+  #screen-story.next-swap .story-card,
+  #screen-story.next-swap .options,
+  #screen-story.next-swap .next-scenario-row {
+           animation: card-rise .55s var(--ease-soft) both; }
+  #screen-story.next-swap > .eyebrow,
+  #screen-story.next-swap > .title-line,
+  #screen-story.next-swap > h1 {
+           animation: title-in .5s var(--ease-soft) both; animation-fill-mode: backwards; }
   /* One soft settle for the story card and its buttons together:
      a short fade with a small lift — easy on the eyes, no lightning. */
   @keyframes card-rise {
@@ -749,6 +761,18 @@
             color: #b7a37e; text-decoration: underline;
             text-decoration-color: rgba(217,184,119,.45); text-underline-offset: 4px; }
   #screen-reveal.summary-open .verse-actions { display: none; }
+  /* Next scenario: quiet text under the two ways, never a third
+     big button — the two ways stay the main choice. Same feeling,
+     next story from the no-repeat deck, without going Home. */
+  .next-scenario-row { flex: none; display: flex; justify-content: center;
+            margin-top: clamp(4px, .9dvh, 8px); }
+  .next-scenario { font-family: inherit; cursor: pointer; border: none;
+            background: transparent; padding: 7px 16px;
+            font-size: clamp(13.5px, 2dvh, 15px); line-height: 1.2;
+            color: #b7a37e; text-decoration: underline;
+            text-decoration-color: rgba(217,184,119,.45); text-underline-offset: 4px;
+            transition: transform .28s var(--ease-soft), color .28s var(--ease-soft); }
+  .next-scenario:active { transform: scale(.985); color: #ffe9bb; }
   /* One small toast for share/save feedback, above the buttons. */
   .toast { position: absolute; z-index: 40; left: 50%; bottom: calc(clamp(86px, 13dvh, 112px) + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
             transform: translate(-50%, 10px); opacity: 0; pointer-events: none;
@@ -853,7 +877,11 @@
     #screen-reveal.no-entrance.summary-returning .actions,
     .summary.summary-entering, .summary.summary-leaving,
     .summary.summary-entering .sum-section,
-    #screen-story.on .options, #screen-reveal.on .flipbtn, #screen-reveal.on .actions,
+    #screen-story.on .options, #screen-story.on .next-scenario-row,
+    #screen-story.next-swap .story-card, #screen-story.next-swap .options,
+    #screen-story.next-swap .next-scenario-row, #screen-story.next-swap > .eyebrow,
+    #screen-story.next-swap > .title-line, #screen-story.next-swap > h1,
+    #screen-reveal.on .flipbtn, #screen-reveal.on .actions,
     #screen-characters.on .char-panel, #screen-character.on .char-panel, .char-view-in,
     #screen-characters.on .eyebrow, #screen-character.on .eyebrow,
     #screen-characters.on .title-line, #screen-character.on .title-line,
@@ -935,6 +963,9 @@
       <div class="scrollbar" aria-hidden="true"><div class="scrollthumb"></div></div>
     </div>
     <div class="options" id="options"></div>
+    <div class="next-scenario-row">
+      <button class="next-scenario" onclick="nextScenario(event)">Next scenario →</button>
+    </div>
   </section>
 
   <!-- Screen 3: card flips — verse + why -->
@@ -2269,6 +2300,22 @@ function removeSavedVerse(id, event) {
   storeSaved(loadSaved().filter(v => v.id !== id));
   renderMyVerses();
   showToast("Removed from My verses.");
+}
+/* Next scenario on the story screen: same feeling, the next card
+   from its no-repeat deck, without going Home and tapping the
+   feeling again. Never deals the story already on screen, even
+   when this one was opened directly (character / saved verse). */
+function nextScenario(event) {
+  if (event) event.stopPropagation();
+  if (!genuineTap(event) || !current) return;
+  let idx = nextStoryIndex(current);
+  if (idx === currentIdx && STORIES[current].length > 1) idx = nextStoryIndex(current);
+  pick(current, idx);
+  const screen = $("screen-story");
+  screen.classList.remove("next-swap");
+  void screen.offsetWidth;
+  screen.classList.add("next-swap");
+  setTimeout(() => screen.classList.remove("next-swap"), 650);
 }
 function anotherStory(event) {
   if (event) event.stopPropagation();
