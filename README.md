@@ -1,4 +1,4 @@
-# Mahabharata Feeling Sample
+# Mahabharata Stories
 
 What are you feeling? Pick a feeling, read a short Mahabharata story, choose a character's way, and flip the card for the verse.
 
