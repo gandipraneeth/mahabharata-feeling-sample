@@ -493,9 +493,12 @@
   #screen-reveal.summary-open .actions { display: none; }
   .summary .card-scroll { padding: clamp(12px, 2dvh, 18px) clamp(24px, 6.5vw, 34px) clamp(18px, 3dvh, 26px); }
   .summary .card-inner { margin: 0; align-items: stretch; text-align: left; }
-  /* The summary is an explanation, not the verse again in bigger
-     letters: no Sanskrit hero, no repeated card text. Everything
-     here is normal reading size, left-aligned like a page. */
+  /* The summary itself is an explanation in normal reading size,
+     left-aligned like a page, exactly as before. Below it, in the
+     same scroll, the full verse card matter waits again — chosen
+     way, Sanskrit, English reading, source, Meaning, Why this
+     verse — so scrolling down shows the before card too and
+     nobody has to flip back to re-read it. */
   .summary .eyebrow { text-align: center; font-size: clamp(11.5px, 1.7dvh, 13.5px);
             letter-spacing: .22em; line-height: 1.55; color: #e8a441; }
   .summary .rule { align-self: center; margin: clamp(10px, 1.8dvh, 16px) 0 clamp(2px, .6dvh, 6px); }
@@ -506,6 +509,15 @@
   .sum-text { margin-top: 7px; font-size: clamp(15px, 2.2dvh, 16.5px);
             line-height: 1.72; color: #f3e9d2; }
   .sum-text + .sum-text { margin-top: 10px; }
+  /* The verse card again, under the summary: centered exactly
+     like the verse side of the flip card, same sizes, same
+     spacing, same gold rule — one continuous smooth scroll. */
+  .summary-verse { margin-top: clamp(30px, 4.6dvh, 42px); width: 100%;
+            display: flex; flex-direction: column; align-items: center;
+            text-align: center; }
+  .summary-verse .rule { margin: 0 0 clamp(16px, 2.6dvh, 24px); }
+  .summary-verse .eyebrow { font-size: clamp(12px, 1.9dvh, 14.5px); }
+  .summary-verse .sanskrit { margin-top: clamp(12px, 2dvh, 18px); }
   .summary-close { flex: none; font-family: inherit; cursor: pointer;
             margin: 4px clamp(16px, 4.5vw, 22px) clamp(14px, 2.2dvh, 20px);
             border-radius: 999px; padding: clamp(11px, 1.8dvh, 15px) 10px;
@@ -1022,12 +1034,13 @@
     <div class="actions quiet">
       <button onclick="tryOtherWay(event)">Try the other way</button>
     </div>
-    <!-- Detailed summary, opened by "See more" at the bottom of
-         the verse card. A deeper explanation built only from what
-         is already known — the story, both ways, the meaning and
-         the why — written out in normal reading size. The Sanskrit
-         and its source stay on the verse card; neither is repeated
-         here. -->
+    <!-- "Sit with this", opened at the bottom of the verse card.
+         First, unchanged: the deeper explanation in normal reading
+         size. Then, scrolling down in the same card, the full
+         verse card matter again — chosen way, Sanskrit, English
+         reading, source below it, Meaning, Why this verse — so
+         the before card is right there, no flipping back. Back
+         still returns to the brief verse card. -->
     <div class="summary" id="summary" hidden>
       <div class="summary-top">
         <button class="summary-back" onclick="closeSummary(event)">← Back</button>
@@ -1037,6 +1050,17 @@
           <p class="eyebrow" id="summary-way"></p>
           <div class="rule"><span></span></div>
           <div id="summary-body"></div>
+          <div class="summary-verse" aria-label="The verse card again">
+            <div class="rule"><span></span></div>
+            <p class="eyebrow" id="summary-verse-way"></p>
+            <p class="sanskrit" id="summary-verse-sanskrit"></p>
+            <p class="translit" id="summary-verse-translit"></p>
+            <p class="source" id="summary-verse-source"></p>
+            <p class="verse-label">Meaning</p>
+            <p class="meaning" id="summary-verse-meaning"></p>
+            <p class="verse-label">Why this verse</p>
+            <p class="why" id="summary-verse-why"></p>
+          </div>
         </div>
       </div>
       <div class="scrollbar" aria-hidden="true"><div class="scrollthumb"></div></div>
@@ -1920,11 +1944,13 @@ function cleanSource(raw) {
   if (!/^mahabharata\b/i.test(base)) base = "Mahabharata, " + base;
   return base;
 }
-/* "See more" is a deeper explanation, not the verse card again in
-   bigger letters. It is written only from what the card already
-   knows — the story, both ways, the meaning and the why — plus a
-   quiet lens for the feeling the user came with. No new verse, no
-   new facts about the story. */
+/* "Sit with this" opens with a deeper explanation, written only
+   from what the card already knows — the story, both ways, the
+   meaning and the why — plus a quiet lens for the feeling the
+   user came with. No new verse, no new facts about the story.
+   Below that summary, the same scroll carries the full verse
+   card matter again (filled in choose()), so scrolling down
+   shows the before card too — no flipping back. */
 const FEELING_LENS = {
   love:    { notice: "Notice how love here is not only a feeling. It quickly becomes a promise, and a promise asks for trust.",
              question: "Ask yourself: what am I being asked to trust, and what still needs to be said honestly?",
@@ -2001,14 +2027,22 @@ function choose(idx, instant, event) {
   $("reveal-meaning").textContent = meaning;
   $("reveal-source").textContent = "Verse source — " + cleanSource(source);
   $("reveal-why").textContent = why;
-  /* The detailed summary behind "See more": a deeper explanation
-     written from the story, both ways, the meaning and the why.
-     The Sanskrit and its reading stay on the verse card only. */
+  /* "Sit with this": first the deeper explanation, unchanged.
+     Below it in the same scroll, the full verse card matter
+     again — the very same chosen way, Sanskrit, English reading,
+     source, Meaning and Why this verse as the card just flipped
+     from, filled from the same values, nothing reworded. */
   const otherCharacter = idx === 0 ? bChar : aChar;
   const otherLabel = idx === 0 ? bLabel : aLabel;
   $("summary-way").textContent = "Sit with this · " + wayOf(character);
   $("summary-body").innerHTML = buildSummary(
     current, story, character, label, otherCharacter, otherLabel, meaning, why);
+  $("summary-verse-way").textContent = wayOf(character);
+  $("summary-verse-sanskrit").innerText = sanskrit;
+  $("summary-verse-translit").innerText = reading;
+  $("summary-verse-source").textContent = "Verse source — " + cleanSource(source);
+  $("summary-verse-meaning").textContent = meaning;
+  $("summary-verse-why").textContent = why;
   hideSummary();
   $("screen-reveal").classList.remove("no-entrance");
   document.querySelector(".summary .card-scroll").scrollTop = 0;
